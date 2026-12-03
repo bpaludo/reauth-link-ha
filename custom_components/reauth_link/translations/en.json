@@ -20,13 +20,13 @@
         "data": {
           "login": "Login",
           "owner": "Account owner: notify actions",
-          "admin": "Administrator: notify actions",
+          "admin": "Administrator: notify actions or entities",
           "days": "Days a sign-in lasts"
         },
         "data_description": {
           "login": "Only logins of Spotify and SpotifyPlus that are already set up.",
-          "owner": "Actions, not entities: notify.mobile_app_ followed by the name of the owner's phone. The Home Assistant app creates that action by itself when the owner signs in to this Home Assistant on that phone, so there is nothing to set up. The owner gets the link 30 days before the sign-in expires, and again every 7 days until it is renewed. With no owner here, nobody is sent the link: the administrator is told when it is time, and sends it on with the Generate links action.",
-          "admin": "The same kind of action, for the phone of whoever looks after this Home Assistant. Told when it is renewed, when 7 days are left and the owner has not renewed it, and when the link cannot be created or sent. It can only be left empty if there is an owner.",
+          "owner": "Actions, not entities, which cannot carry the link: notify.mobile_app_ followed by the name of the owner's phone. The Home Assistant app creates that action by itself when the owner signs in to this Home Assistant on that phone, so there is nothing to set up. The owner gets the link 30 days before the sign-in expires, and again every 7 days until it is renewed. With no owner here, nobody is sent the link: the administrator is told when it is time, and sends it on with the Generate links action.",
+          "admin": "The same kind of action, or a notify entity, such as a Telegram chat or an e-mail, for whoever looks after this Home Assistant. These notices carry no link. Told when it is renewed, when 7 days are left and the owner has not renewed it, and when the link cannot be created or sent. It can only be left empty if there is an owner.",
           "days": "Spotify gives 6 months. 180 is a little under that, on purpose."
         }
       },
@@ -54,7 +54,8 @@
       "flow_aborted": "{integration} refused the reauthentication ({reason}). Update Home Assistant to {min_version} or newer, check {integration} and try again.",
       "login_gone": "This login is no longer in Home Assistant.",
       "no_account": "{integration} does not say which account this login belongs to, so Home Assistant would refuse the renewal as another account.",
-      "invalid_notify": "This action does not exist in this Home Assistant. Choose one from the list, such as notify.mobile_app_my_phone (an entity does not work here).",
+      "invalid_notify": "This action does not exist in this Home Assistant. Choose one from the list, such as notify.mobile_app_my_phone. An entity does not work here, because it cannot carry the link.",
+      "invalid_admin": "This is neither an action nor a notify entity of this Home Assistant. Choose one from the list.",
       "nobody": "Choose who gets the notices: the owner, the administrator, or both."
     },
     "abort": {
@@ -79,13 +80,13 @@
           "data": {
             "login": "Login",
             "owner": "Account owner: notify actions",
-            "admin": "Administrator: notify actions",
+            "admin": "Administrator: notify actions or entities",
             "days": "Days a sign-in lasts"
           },
           "data_description": {
             "login": "Only logins of Spotify and SpotifyPlus that are already set up.",
-            "owner": "Actions, not entities: notify.mobile_app_ followed by the name of the owner's phone. The Home Assistant app creates that action by itself when the owner signs in to this Home Assistant on that phone, so there is nothing to set up. The owner gets the link 30 days before the sign-in expires, and again every 7 days until it is renewed. With no owner here, nobody is sent the link: the administrator is told when it is time, and sends it on with the Generate links action.",
-            "admin": "The same kind of action, for the phone of whoever looks after this Home Assistant. Told when it is renewed, when 7 days are left and the owner has not renewed it, and when the link cannot be created or sent. It can only be left empty if there is an owner.",
+            "owner": "Actions, not entities, which cannot carry the link: notify.mobile_app_ followed by the name of the owner's phone. The Home Assistant app creates that action by itself when the owner signs in to this Home Assistant on that phone, so there is nothing to set up. The owner gets the link 30 days before the sign-in expires, and again every 7 days until it is renewed. With no owner here, nobody is sent the link: the administrator is told when it is time, and sends it on with the Generate links action.",
+            "admin": "The same kind of action, or a notify entity, such as a Telegram chat or an e-mail, for whoever looks after this Home Assistant. These notices carry no link. Told when it is renewed, when 7 days are left and the owner has not renewed it, and when the link cannot be created or sent. It can only be left empty if there is an owner.",
             "days": "Spotify gives 6 months. 180 is a little under that, on purpose."
           }
         },
@@ -94,12 +95,12 @@
           "description": "Who is told about {login}, and how long the sign-in lasts.",
           "data": {
             "owner": "Account owner: notify actions",
-            "admin": "Administrator: notify actions",
+            "admin": "Administrator: notify actions or entities",
             "days": "Days a sign-in lasts"
           },
           "data_description": {
-            "owner": "Actions, not entities: notify.mobile_app_ followed by the name of the owner's phone. The Home Assistant app creates that action by itself when the owner signs in to this Home Assistant on that phone, so there is nothing to set up. The owner gets the link 30 days before the sign-in expires, and again every 7 days until it is renewed. With no owner here, nobody is sent the link: the administrator is told when it is time, and sends it on with the Generate links action.",
-            "admin": "The same kind of action, for the phone of whoever looks after this Home Assistant. Told when it is renewed, when 7 days are left and the owner has not renewed it, and when the link cannot be created or sent. It can only be left empty if there is an owner.",
+            "owner": "Actions, not entities, which cannot carry the link: notify.mobile_app_ followed by the name of the owner's phone. The Home Assistant app creates that action by itself when the owner signs in to this Home Assistant on that phone, so there is nothing to set up. The owner gets the link 30 days before the sign-in expires, and again every 7 days until it is renewed. With no owner here, nobody is sent the link: the administrator is told when it is time, and sends it on with the Generate links action.",
+            "admin": "The same kind of action, or a notify entity, such as a Telegram chat or an e-mail, for whoever looks after this Home Assistant. These notices carry no link. Told when it is renewed, when 7 days are left and the owner has not renewed it, and when the link cannot be created or sent. It can only be left empty if there is an owner.",
             "days": "Spotify gives 6 months. 180 is a little under that, on purpose."
           }
         }
@@ -113,7 +114,8 @@
         "flow_aborted": "{integration} refused the reauthentication ({reason}). Update Home Assistant to {min_version} or newer, check {integration} and try again.",
         "login_gone": "This login is no longer in Home Assistant.",
         "no_account": "{integration} does not say which account this login belongs to, so Home Assistant would refuse the renewal as another account.",
-        "invalid_notify": "This action does not exist in this Home Assistant. Choose one from the list, such as notify.mobile_app_my_phone (an entity does not work here).",
+        "invalid_notify": "This action does not exist in this Home Assistant. Choose one from the list, such as notify.mobile_app_my_phone. An entity does not work here, because it cannot carry the link.",
+        "invalid_admin": "This is neither an action nor a notify entity of this Home Assistant. Choose one from the list.",
         "nobody": "Choose who gets the notices: the owner, the administrator, or both."
       },
       "abort": {

@@ -7,7 +7,7 @@ same computer or type an address.
 > **Beta. Not yet proven with the real Spotify service.**
 > The tests run Home Assistant itself, with no network and a simulated Spotify. They cover the
 > official Spotify integration (its real code) and a stand-in for SpotifyPlus, on Home Assistant
-> 2026.9.3 and 2026.11.3.
+> 2026.9.3, 2026.11.3 and 2026.12.0.
 > **Still unproven:** the real Spotify, the real SpotifyPlus, real phones, reverse proxies, and the
 > Nabu Casa tunnel. Please [report](https://github.com/bpaludo/reauth-link-ha/issues) what you find,
 > good or bad.
@@ -66,10 +66,15 @@ Other logins go in through **Add login**. One address serves them all.
 
 ## Notifications
 
-Both fields take `notify` **actions**, not entities. The usual one is
+**The owner's field takes `notify` actions**, not entities, which cannot carry the link. The usual one is
 `notify.mobile_app_` followed by the name of the phone: the Home Assistant app creates it by itself
 when someone signs in to your Home Assistant on that phone, so there is nothing to set up. Not in the
-list? Sign in on that phone first. Notify *entities* do not work yet.
+list? Sign in on that phone first.
+
+**The administrator's field takes actions and notify entities**, such as a Telegram chat or an e-mail.
+The administrator's notices carry no link. An entity that is unavailable at that moment does not count as
+told: what repeats is tried again the next day. If an action and an entity have the same name, the action
+is used; after renaming an entity, choose it again.
 
 Home Assistant does not always know that a phone is gone: a notice to a phone without the app may count
 as sent. The 7-day notice to the administrator covers that.
@@ -81,7 +86,7 @@ as sent. The 7-day notice to the administrator covers that.
 
 ### No app on the owner's phone
 
-Leave the owner empty and set yourself as the administrator. Then **nobody is sent the link**: you are
+Leave the owner empty and set yourself as the administrator, by an action or an entity. Then **nobody is sent the link**: you are
 told when it is time, once a week, and the Send link button says that no one was chosen. The
 **Generate links** action (`reauth_link.generate_link`, administrators only) returns the link, to
 send through any chat. It works once, for up to 60 days. A link older than 30 days is replaced when a new
@@ -159,7 +164,7 @@ stays ignored until that problem is over, or until the login or this integration
 ### Diagnostics
 
 **Download diagnostics**, in the menu of the integration, gives dates, counts and states to attach to a
-report. This integration puts no link, account, address or name of a notify action in it. Home Assistant
+report. This integration puts no link, account, address or name of a notify action or entity in it. Home Assistant
 adds its own part, such as versions, the time zone and the list of your custom integrations.
 
 ## The public address: what it does and does not do

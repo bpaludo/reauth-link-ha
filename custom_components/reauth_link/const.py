@@ -50,6 +50,10 @@ SETTLE_TIMEOUT: Final = 20  # seconds, for the target to reload before the page 
 DOWN_AFTER: Final = 50  # seconds not loaded before the status says so: a reload takes less
 RETURN_LIMIT: Final = timedelta(days=1)  # approved, and the integration did not come back
 
+NOTIFY: Final = "notify"
+SEND_MESSAGE: Final = "send_message"
+NOTIFY_TITLE: Final = 1  # NotifyEntityFeature.TITLE
+
 SIGNAL_UPDATED: Final = f"{DOMAIN}_updated"
 EVENT_FINISHED: Final = f"{DOMAIN}_finished"
 SERVICE_GENERATE_LINK: Final = "generate_link"

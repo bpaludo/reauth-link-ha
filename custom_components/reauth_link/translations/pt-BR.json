@@ -20,13 +20,13 @@
         "data": {
           "login": "Login",
           "owner": "Dono da conta: ações notify",
-          "admin": "Integrador: ações notify",
+          "admin": "Integrador: ações ou entidades notify",
           "days": "Dias que o login vale"
         },
         "data_description": {
           "login": "Só os logins do Spotify e da SpotifyPlus já configurados.",
-          "owner": "São ações, e não entidades: notify.mobile_app_ seguido do nome do celular do dono. O app do Home Assistant cria essa ação sozinho quando o dono entra neste Home Assistant por aquele celular: não há nada a configurar. O dono recebe o link 30 dias antes do vencimento e de novo a cada 7 dias, até renovar. Sem dono aqui, o link não é mandado a ninguém: o integrador é avisado na hora certa e o repassa com a ação Gerar os links.",
-          "admin": "O mesmo tipo de ação, para o celular de quem cuida deste Home Assistant. Avisado quando renova, quando faltam 7 dias e o dono não renovou, e quando o link não pode ser criado nem enviado. Só pode ficar vazio se houver um dono.",
+          "owner": "São ações, e não entidades, que não levam o link: notify.mobile_app_ seguido do nome do celular do dono. O app do Home Assistant cria essa ação sozinho quando o dono entra neste Home Assistant por aquele celular: não há nada a configurar. O dono recebe o link 30 dias antes do vencimento e de novo a cada 7 dias, até renovar. Sem dono aqui, o link não é mandado a ninguém: o integrador é avisado na hora certa e o repassa com a ação Gerar os links.",
+          "admin": "O mesmo tipo de ação, ou uma entidade notify, como uma conversa do Telegram ou um e-mail, para quem cuida deste Home Assistant. Estes avisos não levam link. Avisado quando renova, quando faltam 7 dias e o dono não renovou, e quando o link não pode ser criado nem enviado. Só pode ficar vazio se houver um dono.",
           "days": "O Spotify dá 6 meses. Os 180 ficam um pouco abaixo, de propósito."
         }
       },
@@ -54,7 +54,8 @@
       "flow_aborted": "{integration} recusou a reautenticação ({reason}). Atualize o Home Assistant para a {min_version} ou mais nova, confira {integration} e tente de novo.",
       "login_gone": "Este login não está mais no Home Assistant.",
       "no_account": "{integration} não diz de que conta é este login, e o Home Assistant recusaria a renovação como outra conta.",
-      "invalid_notify": "Esta ação não existe neste Home Assistant. Escolha uma da lista, como notify.mobile_app_meu_celular (uma entidade não serve aqui).",
+      "invalid_notify": "Esta ação não existe neste Home Assistant. Escolha uma da lista, como notify.mobile_app_meu_celular. Uma entidade não serve aqui, porque não leva o link.",
+      "invalid_admin": "Isto não é uma ação nem uma entidade notify deste Home Assistant. Escolha na lista.",
       "nobody": "Escolha quem recebe os avisos: o dono, o integrador ou os dois."
     },
     "abort": {
@@ -79,13 +80,13 @@
           "data": {
             "login": "Login",
             "owner": "Dono da conta: ações notify",
-            "admin": "Integrador: ações notify",
+            "admin": "Integrador: ações ou entidades notify",
             "days": "Dias que o login vale"
           },
           "data_description": {
             "login": "Só os logins do Spotify e da SpotifyPlus já configurados.",
-            "owner": "São ações, e não entidades: notify.mobile_app_ seguido do nome do celular do dono. O app do Home Assistant cria essa ação sozinho quando o dono entra neste Home Assistant por aquele celular: não há nada a configurar. O dono recebe o link 30 dias antes do vencimento e de novo a cada 7 dias, até renovar. Sem dono aqui, o link não é mandado a ninguém: o integrador é avisado na hora certa e o repassa com a ação Gerar os links.",
-            "admin": "O mesmo tipo de ação, para o celular de quem cuida deste Home Assistant. Avisado quando renova, quando faltam 7 dias e o dono não renovou, e quando o link não pode ser criado nem enviado. Só pode ficar vazio se houver um dono.",
+            "owner": "São ações, e não entidades, que não levam o link: notify.mobile_app_ seguido do nome do celular do dono. O app do Home Assistant cria essa ação sozinho quando o dono entra neste Home Assistant por aquele celular: não há nada a configurar. O dono recebe o link 30 dias antes do vencimento e de novo a cada 7 dias, até renovar. Sem dono aqui, o link não é mandado a ninguém: o integrador é avisado na hora certa e o repassa com a ação Gerar os links.",
+            "admin": "O mesmo tipo de ação, ou uma entidade notify, como uma conversa do Telegram ou um e-mail, para quem cuida deste Home Assistant. Estes avisos não levam link. Avisado quando renova, quando faltam 7 dias e o dono não renovou, e quando o link não pode ser criado nem enviado. Só pode ficar vazio se houver um dono.",
             "days": "O Spotify dá 6 meses. Os 180 ficam um pouco abaixo, de propósito."
           }
         },
@@ -94,12 +95,12 @@
           "description": "Quem recebe os avisos de {login} e por quanto tempo o login vale.",
           "data": {
             "owner": "Dono da conta: ações notify",
-            "admin": "Integrador: ações notify",
+            "admin": "Integrador: ações ou entidades notify",
             "days": "Dias que o login vale"
           },
           "data_description": {
-            "owner": "São ações, e não entidades: notify.mobile_app_ seguido do nome do celular do dono. O app do Home Assistant cria essa ação sozinho quando o dono entra neste Home Assistant por aquele celular: não há nada a configurar. O dono recebe o link 30 dias antes do vencimento e de novo a cada 7 dias, até renovar. Sem dono aqui, o link não é mandado a ninguém: o integrador é avisado na hora certa e o repassa com a ação Gerar os links.",
-            "admin": "O mesmo tipo de ação, para o celular de quem cuida deste Home Assistant. Avisado quando renova, quando faltam 7 dias e o dono não renovou, e quando o link não pode ser criado nem enviado. Só pode ficar vazio se houver um dono.",
+            "owner": "São ações, e não entidades, que não levam o link: notify.mobile_app_ seguido do nome do celular do dono. O app do Home Assistant cria essa ação sozinho quando o dono entra neste Home Assistant por aquele celular: não há nada a configurar. O dono recebe o link 30 dias antes do vencimento e de novo a cada 7 dias, até renovar. Sem dono aqui, o link não é mandado a ninguém: o integrador é avisado na hora certa e o repassa com a ação Gerar os links.",
+            "admin": "O mesmo tipo de ação, ou uma entidade notify, como uma conversa do Telegram ou um e-mail, para quem cuida deste Home Assistant. Estes avisos não levam link. Avisado quando renova, quando faltam 7 dias e o dono não renovou, e quando o link não pode ser criado nem enviado. Só pode ficar vazio se houver um dono.",
             "days": "O Spotify dá 6 meses. Os 180 ficam um pouco abaixo, de propósito."
           }
         }
@@ -113,7 +114,8 @@
         "flow_aborted": "{integration} recusou a reautenticação ({reason}). Atualize o Home Assistant para a {min_version} ou mais nova, confira {integration} e tente de novo.",
         "login_gone": "Este login não está mais no Home Assistant.",
         "no_account": "{integration} não diz de que conta é este login, e o Home Assistant recusaria a renovação como outra conta.",
-        "invalid_notify": "Esta ação não existe neste Home Assistant. Escolha uma da lista, como notify.mobile_app_meu_celular (uma entidade não serve aqui).",
+        "invalid_notify": "Esta ação não existe neste Home Assistant. Escolha uma da lista, como notify.mobile_app_meu_celular. Uma entidade não serve aqui, porque não leva o link.",
+        "invalid_admin": "Isto não é uma ação nem uma entidade notify deste Home Assistant. Escolha na lista.",
         "nobody": "Escolha quem recebe os avisos: o dono, o integrador ou os dois."
       },
       "abort": {

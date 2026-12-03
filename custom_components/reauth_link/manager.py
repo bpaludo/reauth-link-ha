@@ -27,9 +27,12 @@ from homeassistant.config_entries import (
     ConfigEntryState,
     ConfigSubentry,
 )
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -53,10 +56,13 @@ from .const import (
     LINK_VALIDITY,
     MAX_ATTEMPTS,
     MAX_TRIES,
+    NOTIFY,
     NOTIFY_BEFORE_DAYS,
     NOTIFY_TIMEOUT,
+    NOTIFY_TITLE,
     REPEAT_DAYS,
     RETURN_LIMIT,
+    SEND_MESSAGE,
     SETTLE_TIMEOUT,
     SIGNAL_UPDATED,
     SUBENTRY_LOGIN,
@@ -94,6 +100,27 @@ async def async_forget(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """The integration was removed: no link survives."""
     hass.data.get(_DATA_SHARED, {}).pop(entry.entry_id, None)
     await _store(hass).async_remove()
+
+
+@callback
+def async_is_action(hass: HomeAssistant, target: str) -> bool:
+    """A notify action that can take a title, a message and a link for one person."""
+    domain, _, service = target.partition(".")
+    return (
+        domain == NOTIFY
+        and service not in ("persistent_notification", SEND_MESSAGE)
+        and hass.services.has_service(domain, service)
+    )
+
+
+@callback
+def async_is_entity(hass: HomeAssistant, target: str) -> bool:
+    """A notify entity. When an action has the same name, it is the action."""
+    return (
+        target.startswith(f"{NOTIFY}.")
+        and not async_is_action(hass, target)
+        and hass.states.get(target) is not None
+    )
 
 
 @callback
@@ -650,7 +677,12 @@ class ReauthLinkManager:
             EVENT_FINISHED,
             {"domain": target.domain, "config_entry_id": target.entry_id, "result": outcome},
         )
-        self.hass.async_create_task(self._async_notify_outcome(subentry, outcome))
+
+        @callback
+        def _tell(hass: HomeAssistant) -> None:
+            hass.async_create_task(self._async_notify_outcome(subentry, outcome))
+
+        async_at_started(self.hass, _tell)  # the notify entities may still be on their way
 
     # ---------------------------------------------------------------- notices
     async def _async_notify(
@@ -671,17 +703,34 @@ class ReauthLinkManager:
             "data": {"tag": f"{DOMAIN}_{subentry.subentry_id}", "channel": texts["channel"], **(data or {})},
         }
         delivered = False
-        for action in subentry.data.get(CONF_OWNER if who == "owner" else CONF_ADMIN, []):
-            domain, _, service = action.partition(".")
+        for target in subentry.data.get(CONF_OWNER if who == "owner" else CONF_ADMIN, []):
             try:
+                domain, service, call = self._notify_call(who, target, payload)
                 # blocking: a failure left to Home Assistant would log the whole call, link included
                 async with asyncio.timeout(NOTIFY_TIMEOUT):
-                    await self.hass.services.async_call(domain, service, payload, blocking=True)
+                    await self.hass.services.async_call(domain, service, call, blocking=True)
             except Exception as err:  # one bad action does not silence the others
-                _LOGGER.warning("The notify action %s failed: %s", action, type(err).__name__)
+                _LOGGER.warning("Telling %s failed: %s", target, type(err).__name__)
             else:
                 delivered = True
         return delivered
+
+    @callback
+    def _notify_call(
+        self, who: str, target: str, payload: dict[str, Any]
+    ) -> tuple[str, str, dict[str, Any]]:
+        """An action. Or an entity, which takes no link: only for the administrator, whose notices have none."""
+        domain, _, service = target.partition(".")
+        if who != "admin" or not async_is_entity(self.hass, target):
+            return domain, service, payload
+        state = self.hass.states.get(target)
+        if state is None or state.state == STATE_UNAVAILABLE:
+            # Home Assistant skips it and reports nothing: it would count as sent
+            raise HomeAssistantError("unavailable")
+        call = {ATTR_ENTITY_ID: target, "message": payload["message"]}
+        if state.attributes.get(ATTR_SUPPORTED_FEATURES, 0) & NOTIFY_TITLE:
+            call["title"] = payload["title"]
+        return NOTIFY, SEND_MESSAGE, call
 
     async def async_send(self, subentry: ConfigSubentry, now: datetime | None = None) -> str | None:
         """Send the link to the account owner. Returns why it reached no one, if so."""

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0b2
+
+Beta. **Not yet proven with the real Spotify service** (see the README).
+
+- The administrator's field also takes notify **entities**, such as a Telegram chat or an e-mail. Those notices
+  carry no link. The owner's field still takes actions only: an entity cannot carry the link.
+- A notice that comes out while Home Assistant starts waits for it to finish starting.
+- Tested on Home Assistant 2026.12.0 as well (same results as on 2026.9.3 and 2026.11.3).
+- Upgrading from 0.3.0b1 or 0.4.0b1 keeps the logins, the links already sent, the dates and the entities. Restart
+  Home Assistant after the update.
+
 ## 0.4.0b1
 
 Beta. **Not yet proven with the real Spotify service** (see the README).

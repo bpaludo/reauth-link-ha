@@ -11,11 +11,12 @@ from typing import Any
 from yarl import URL
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_ADMIN, CONF_DAYS, CONF_DOMAIN, CONF_OWNER, CONF_TIME, CONF_URL, DOMAIN
-from .manager import ReauthLinkManager
+from .manager import ReauthLinkManager, async_is_action, async_is_entity
 from .oauth import async_requests
 
 # our own results and the reasons of the target integration are identifiers: anything else stays out
@@ -60,8 +61,8 @@ def _logins(hass: HomeAssistant, manager: ReauthLinkManager) -> list[dict[str, A
             "days": subentry.data.get(CONF_DAYS),
             "days_left": manager.days_left(subentry, now) if expires is not None else None,
             "expires": expires.isoformat() if expires is not None else None,
-            "owner": _actions(hass, subentry.data.get(CONF_OWNER, [])),
-            "administrator": _actions(hass, subentry.data.get(CONF_ADMIN, [])),
+            "owner": _owner(hass, subentry.data.get(CONF_OWNER, [])),
+            "administrator": _admin(hass, subentry.data.get(CONF_ADMIN, [])),
         }
         if state is not None:
             login |= {
@@ -85,12 +86,20 @@ def _result(value: str | None) -> str | None:
 
 
 @callback
-def _actions(hass: HomeAssistant, actions: list[str]) -> dict[str, int]:
+def _owner(hass: HomeAssistant, actions: list[str]) -> dict[str, int]:
     """How many were chosen, and how many of those do not exist now."""
-    missing = [a for a in actions if not hass.services.has_service(*_split(a))]
+    missing = [a for a in actions if not async_is_action(hass, a)]
     return {"chosen": len(actions), "missing": len(missing)}
 
 
-def _split(action: str) -> tuple[str, str]:
-    domain, _, service = action.partition(".")
-    return domain, service
+@callback
+def _admin(hass: HomeAssistant, targets: list[str]) -> dict[str, int]:
+    """The same, with the notify entities told apart."""
+    entities = [hass.states.get(t) for t in targets if async_is_entity(hass, t)]
+    missing = [t for t in targets if not (async_is_action(hass, t) or async_is_entity(hass, t))]
+    return {
+        "chosen": len(targets),
+        "missing": len(missing),
+        "entities": len(entities),
+        "entities_unavailable": sum(1 for s in entities if s and s.state == STATE_UNAVAILABLE),
+    }

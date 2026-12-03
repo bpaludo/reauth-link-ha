@@ -43,13 +43,12 @@ from .const import (
     MAX_DAYS,
     MIN_DAYS,
     MIN_HA_VERSION,
+    NOTIFY,
     SUBENTRY_LOGIN,
 )
-from .manager import async_find_target, async_targets
+from .manager import async_find_target, async_is_action, async_is_entity, async_targets
 from .oauth import ReauthLinkError, account_name, async_check, async_integration_name
 
-# notify actions that cannot take a title, a message and a link for one person
-_NOT_OFFERED = {"persistent_notification", "send_message"}
 _LABEL = r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"
 _HOST = re.compile(rf"({_LABEL}\.)+(?=[a-z]){_LABEL}")  # a name, not a number
 
@@ -125,23 +124,36 @@ async def _async_login_options(
     return options
 
 
+def _notify(options: list[str] | list[selector.SelectOptionDict]) -> selector.SelectSelector:
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=options,
+            multiple=True,
+            custom_value=True,
+            mode=selector.SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
 def _login_schema(
     hass: HomeAssistant,
     current: Mapping[str, Any],
     logins: list[selector.SelectOptionDict] | None = None,
 ) -> vol.Schema:
     actions = sorted(
-        f"notify.{service}"
-        for service in hass.services.async_services_for_domain("notify")
-        if service not in _NOT_OFFERED
+        action
+        for service in hass.services.async_services_for_domain(NOTIFY)
+        if async_is_action(hass, action := f"{NOTIFY}.{service}")
     )
-    notify = selector.SelectSelector(
-        selector.SelectSelectorConfig(
-            options=actions,
-            multiple=True,
-            custom_value=True,
-            mode=selector.SelectSelectorMode.DROPDOWN,
-        )
+    entities = sorted(
+        (
+            selector.SelectOptionDict(
+                value=state.entity_id, label=f"{state.name} ({state.entity_id})"
+            )
+            for state in hass.states.async_all(NOTIFY)
+            if async_is_entity(hass, state.entity_id)
+        ),
+        key=lambda option: option["label"].casefold(),
     )
     fields: dict[Any, Any] = {}
     if logins is not None:
@@ -152,8 +164,10 @@ def _login_schema(
                 options=logins, mode=selector.SelectSelectorMode.DROPDOWN
             )
         )
-    fields[vol.Required(CONF_OWNER, default=list(current.get(CONF_OWNER, [])))] = notify
-    fields[vol.Required(CONF_ADMIN, default=list(current.get(CONF_ADMIN, [])))] = notify
+    fields[vol.Required(CONF_OWNER, default=list(current.get(CONF_OWNER, [])))] = _notify(actions)
+    fields[vol.Required(CONF_ADMIN, default=list(current.get(CONF_ADMIN, [])))] = _notify(
+        [selector.SelectOptionDict(value=action, label=action) for action in actions] + entities
+    )
     fields[vol.Required(CONF_DAYS, default=current.get(CONF_DAYS, DEFAULT_DAYS))] = (
         selector.NumberSelector(
             selector.NumberSelectorConfig(
@@ -165,24 +179,18 @@ def _login_schema(
 
 
 def _login_errors(hass: HomeAssistant, user_input: Mapping[str, Any]) -> dict[str, str]:
-    """An action that does not exist would only show up in the log, when the notice never arrives."""
-    errors = {
-        field: "invalid_notify"
-        for field in (CONF_OWNER, CONF_ADMIN)
-        if not all(_is_notify(hass, action) for action in user_input[field])
-    }
+    """One that does not exist would only show up in the log, when the notice never arrives."""
+    errors = {}
+    if not all(async_is_action(hass, target) for target in user_input[CONF_OWNER]):
+        errors[CONF_OWNER] = "invalid_notify"  # an entity cannot carry the link
+    if not all(
+        async_is_action(hass, target) or async_is_entity(hass, target)
+        for target in user_input[CONF_ADMIN]
+    ):
+        errors[CONF_ADMIN] = "invalid_admin"
     if not errors and not user_input[CONF_OWNER] and not user_input[CONF_ADMIN]:
         errors[CONF_OWNER] = "nobody"
     return errors
-
-
-def _is_notify(hass: HomeAssistant, action: str) -> bool:
-    domain, _, service = action.partition(".")
-    return (
-        domain == "notify"
-        and service not in _NOT_OFFERED
-        and hass.services.has_service(domain, service)
-    )
 
 
 def _login_settings(user_input: Mapping[str, Any]) -> dict[str, Any]:
